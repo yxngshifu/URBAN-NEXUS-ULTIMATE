@@ -18,16 +18,6 @@ const RADIUS_FRAMES: Keyframe[] = [
 [0.86, 1450],
 [1, 1750]];
 
-/**
- * Responsive scale for the ring, keyed by viewport width. Interpolated
- * continuously instead of snapping between a couple of fixed breakpoints,
- * so the ring fills small screens just as completely as it fills large ones.
- */
-const SCALE_FRAMES: Keyframe[] = [
-[320, 0.92],
-[768, 0.96],
-[1280, 1]];
-
 
 export function VisionSection() {
   
@@ -38,7 +28,7 @@ export function VisionSection() {
   const count = industries.length;
 
   const { cards, activeIndex } = useMemo(() => {
-    const scale = clamp(interpolate(width, SCALE_FRAMES), 0.92, 1);
+    const scale = width < 768 ? 0.62 : width < 1280 ? 0.84 : 1;
     const radius = interpolate(progress, RADIUS_FRAMES) * scale;
     const zoom = clamp((radius / scale - 430) / (1750 - 430), 0, 1);
 
@@ -78,7 +68,7 @@ export function VisionSection() {
 
   return (
     <section id="vision" ref={trackRef} className="relative h-[900vh] w-full">
-      <div className="sticky top-0 h-screen w-full overflow-hidden">
+      <div className="sticky top-0 h-screen h-[100dvh] w-full overflow-hidden">
         <div className="absolute inset-0" aria-hidden="true">
           {cards.map((card, index) =>
           <RingCard
@@ -96,11 +86,11 @@ export function VisionSection() {
           )}
         </div>
 
-        <div className="pointer-events-none absolute inset-x-0 bottom-[6vh] flex flex-col items-center gap-2 px-6 text-center">
-          <p className="font-['Poppins'] text-lg font-light text-muted sm:text-xl">
+        <div className="pointer-events-none absolute inset-x-0 bottom-[4vh] flex flex-col items-center gap-2 px-6 text-center sm:bottom-[6vh]">
+          <p className="font-sans text-sm font-light text-muted sm:text-lg md:text-xl">
             Urban Nexus Is changing the way cities are designed, built, and operated.
           </p>
-          <div className="relative h-9 sm:h-10">
+          <div className="relative h-7 sm:h-9 md:h-10">
             <AnimatePresence mode="wait" initial={false}>
               <motion.h2
                 key={activeLabel}
@@ -111,7 +101,7 @@ export function VisionSection() {
                   duration: 0.22,
                   ease: [0.23, 1, 0.32, 1]
                 }}
-                className="whitespace-nowrap font-['Poppins'] text-2xl font-normal text-ink sm:text-[28px]"
+                className="whitespace-nowrap font-sans text-xl font-normal text-ink sm:text-2xl md:text-[28px]"
                 aria-live="polite">
                 
                 {activeLabel}
@@ -121,7 +111,7 @@ export function VisionSection() {
         </div>
 
         <div
-          className="pointer-events-none absolute right-6 top-1/2 h-40 w-px -translate-y-1/2 bg-hairline"
+          className="pointer-events-none absolute right-4 top-1/2 hidden h-28 w-px -translate-y-1/2 bg-hairline sm:right-6 sm:block md:h-40 lg:right-10"
           aria-hidden="true">
           
           <div
