@@ -36,8 +36,9 @@ export function App() {
         aria-hidden={!appRevealed}
       >
         <SiteNav active={active} />
-        <TopBar isDark={isDark} onToggleTheme={() => setIsDark((v) => !v)} />
+       
         <main>
+           <TopBar isDark={isDark} onToggleTheme={() => setIsDark((v) => !v)} />
           <Architecture />
           <VisionSection />
           <ConstructionSection />
