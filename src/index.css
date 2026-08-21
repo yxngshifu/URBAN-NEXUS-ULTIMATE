@@ -1,0 +1,54 @@
+/* @import url() FONT IMPORTS MUST ALWAYS BE AT THE VERY TOP OF THIS FILE, ABOVE THE TAILWIND IMPORTS — DO NOT DELETE THIS COMMENT */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+/* CRITICAL: THE FOLLOWING TAILWIND IMPORTS MUST NEVER BE DELETED OR REORDERED — DO NOT DELETE THIS COMMENT */
+@import 'tailwindcss/base';
+@import 'tailwindcss/components';
+@import 'tailwindcss/utilities';
+
+/* END TAILWIND IMPORTS — ALL OTHER CSS MUST GO BELOW THIS LINE */
+
+html {
+  scroll-behavior: smooth;
+  background-color: #f2f5f7;
+}
+body {
+  background-color: #f2f5f7;
+  color: #1a1d1f;
+  -webkit-font-smoothing: antialiased;
+}
+::selection {
+  background: #1a1d1f;
+  color: #f2f5f7;
+}
+/* ------------------------------------------------------------------ */
+/*  Theme tokens — light values are the default (:root), dark values   */
+/*  activate under the `.dark` class that App.tsx toggles on <html>.   */
+/*  App.tsx sets isDark = true on load, so `.dark` is active by        */
+/*  default: black page / white ink out of the box, flipping to white  */
+/*  page / black ink when the toggle is switched off.                  */
+/*                                                                      */
+/*  Values are space-separated R G B triples (Tailwind's convention    */
+/*  for colors that need to support opacity modifiers like text-muted/60). */
+/*                                                                      */
+/*  The dark values intentionally match the Preloader's own palette    */
+/*  (#0B0A08 void / #F4F1EA ink) so the transition from preloader to    */
+/*  page feels like one continuous surface rather than two different   */
+/*  blacks. The Preloader itself is untouched — it still uses its own  */
+/*  hardcoded COLORS object and never reads these variables.           */
+/* ------------------------------------------------------------------ */
+
+:root {
+  --color-page: 242 245 247;     /* soft off-white */
+  --color-ink: 26 29 31;         /* near-black text */
+  --color-muted: 138 146 153;
+  --color-hairline: 223 228 232;
+}
+
+.dark {
+  --color-page: 11 10 8;         /* near-black, matches Preloader void */
+  --color-ink: 244 241 234;      /* warm off-white, matches Preloader ink */
+  --color-muted: 140 135 121;
+  --color-hairline: 48 47 44;
+}
+

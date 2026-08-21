@@ -1,0 +1,30 @@
+/* ------------------------------------------------------------------ */
+/*  Theme tokens — light values are the default (:root), dark values   */
+/*  activate under the `.dark` class that App.tsx toggles on <html>.   */
+/*  App.tsx sets isDark = true on load, so `.dark` is active by        */
+/*  default: black page / white ink out of the box, flipping to white  */
+/*  page / black ink when the toggle is switched off.                  */
+/*                                                                      */
+/*  Values are space-separated R G B triples (Tailwind's convention    */
+/*  for colors that need to support opacity modifiers like text-muted/60). */
+/*                                                                      */
+/*  The dark values intentionally match the Preloader's own palette    */
+/*  (#0B0A08 void / #F4F1EA ink) so the transition from preloader to    */
+/*  page feels like one continuous surface rather than two different   */
+/*  blacks. The Preloader itself is untouched — it still uses its own  */
+/*  hardcoded COLORS object and never reads these variables.           */
+/* ------------------------------------------------------------------ */
+
+:root {
+  --color-page: 242 245 247;     /* soft off-white */
+  --color-ink: 26 29 31;         /* near-black text */
+  --color-muted: 138 146 153;
+  --color-hairline: 223 228 232;
+}
+
+.dark {
+  --color-page: 11 10 8;         /* near-black, matches Preloader void */
+  --color-ink: 244 241 234;      /* warm off-white, matches Preloader ink */
+  --color-muted: 140 135 121;
+  --color-hairline: 48 47 44;
+}
