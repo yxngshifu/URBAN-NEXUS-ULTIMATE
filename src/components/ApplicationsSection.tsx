@@ -14,7 +14,7 @@ const applications = [
   detail: 'Urban designs, master plans and transport, land and resource strategies that frame sustainable growth for cities and estates.'
 },
 {
-  name: 'Project Management & Turnkey Solutions',
+  name: 'Project Management',
   detail: 'Full EPCM delivery — design management, quantity surveying, HSE and construction supervision from groundbreak to handover.'
 },
 {
