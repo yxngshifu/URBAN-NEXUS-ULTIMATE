@@ -80,17 +80,17 @@ export const industries: Industry[] = [
 
 },
 {
-  label: 'Geng Services',
+  label: 'Consultation',
   image: "/16.webp"
 
 },
 {
-  label: 'Blacksheep',
+  label: 'Sports Infrastructure',
   image: "/17.webp"
 
 },
 {
-  label: 'Surl instincts',
+  label: 'Project Management',
   image: "/18.webp"
 
 },
