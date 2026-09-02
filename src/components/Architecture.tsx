@@ -6,10 +6,10 @@ import Caption from './Caption';
 
 const ease = [0.23, 1, 0.32, 1] as const;
 const TILE = 150; // px, matches the original tile size
-const DRAG_SENSITIVITY = 0.30;
+const DRAG_SENSITIVITY = 0.20;
 const ZOOM_SENSITIVITY = 0.03;
 const MIN_SCALE = 0.26;
-const MAX_SCALE = 3.5;
+const MAX_SCALE = 3.0;
 const PITCH_LIMIT = 85; // keep the sphere from flipping over on itself
 
 const AUTO_ROTATE_STEP = 0.05; // deg/frame idle spin, applied only at zero scroll
