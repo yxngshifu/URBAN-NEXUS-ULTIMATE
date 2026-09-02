@@ -8,22 +8,20 @@
 /*  Values are space-separated R G B triples (Tailwind's convention    */
 /*  for colors that need to support opacity modifiers like text-muted/60). */
 /*                                                                      */
-/*  The dark values intentionally match the Preloader's own palette    */
-/*  (#0B0A08 void / #F4F1EA ink) so the transition from preloader to    */
-/*  page feels like one continuous surface rather than two different   */
-/*  blacks. The Preloader itself is untouched — it still uses its own  */
+/*  --color-page is #191f22 in dark mode and #f2f2f2 in light mode.    */
+/*  The Preloader itself is untouched — it still uses its own          */
 /*  hardcoded COLORS object and never reads these variables.           */
 /* ------------------------------------------------------------------ */
 
 :root {
-  --color-page: 242 245 247;     /* soft off-white */
+  --color-page: 242 242 242;     /* #f2f2f2 */
   --color-ink: 26 29 31;         /* near-black text */
   --color-muted: 138 146 153;
   --color-hairline: 223 228 232;
 }
 
 .dark {
-  --color-page: 11 10 8;         /* near-black, matches Preloader void */
+  --color-page: 25 31 34;        /* #191f22 */
   --color-ink: 244 241 234;      /* warm off-white, matches Preloader ink */
   --color-muted: 140 135 121;
   --color-hairline: 48 47 44;
