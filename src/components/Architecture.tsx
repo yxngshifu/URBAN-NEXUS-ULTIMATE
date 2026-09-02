@@ -19,6 +19,14 @@ function clamp(value, min, max) {
   return Math.min(max, Math.max(min, value));
 }
 
+// Distance between two { x, y } points — used to turn a two-finger pinch
+// into a zoom ratio, the touch equivalent of wheel deltaY.
+function pointerDistance(a, b) {
+  const dx = a.x - b.x;
+  const dy = a.y - b.y;
+  return Math.hypot(dx, dy);
+}
+
 
 export default function Architecture() {
   const containerRef = useRef(null);
@@ -27,6 +35,23 @@ export default function Architecture() {
   const drag = useRef({ dragging: false, lastX: 0, lastY: 0, vx: 0, vy: 0 });
   const rafId = useRef(null);
   const scrollYRef = useRef(0);
+
+  // Keeps a live, non-stale readout of `scale` for use inside pointer
+  // callbacks (which are only created once) without adding `scale` as a
+  // dependency and re-binding the handlers on every frame of a pinch.
+  const scaleRef = useRef(1);
+  useEffect(() => {
+    scaleRef.current = scale;
+  }, [scale]);
+
+  // Every currently-active pointer (mouse, pen, or finger), keyed by
+  // pointerId. Its size is what tells us whether we're in single-pointer
+  // "drag to rotate" mode or two-pointer "pinch to zoom" mode.
+  const pointers = useRef(new Map());
+  // Pinch-in-progress bookkeeping: the finger distance and sphere scale at
+  // the moment the second finger touched down, so we can scale relative to
+  // that instead of accumulating per-frame deltas (which drifts/jitters).
+  const pinch = useRef({ active: false, startDist: 0, startScale: 1 });
 
   const stopGlide = () => {
     if (rafId.current) {
@@ -37,16 +62,44 @@ export default function Architecture() {
 
   const onPointerDown = useCallback((e) => {
     stopGlide();
-    drag.current.dragging = true;
-    drag.current.lastX = e.clientX;
-    drag.current.lastY = e.clientY;
-    drag.current.vx = 0;
-    drag.current.vy = 0;
     containerRef.current?.setPointerCapture(e.pointerId);
+    pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    if (pointers.current.size === 1) {
+      // First finger (or mouse/pen) down — behaves exactly like the
+      // original single-pointer rotate drag.
+      drag.current.dragging = true;
+      drag.current.lastX = e.clientX;
+      drag.current.lastY = e.clientY;
+      drag.current.vx = 0;
+      drag.current.vy = 0;
+    } else if (pointers.current.size === 2) {
+      // Second finger down — hand off from rotating to pinch-zooming,
+      // mirroring how a wheel/trackpad scroll zooms instead of rotating.
+      drag.current.dragging = false;
+      const pts = Array.from(pointers.current.values());
+      pinch.current = {
+        active: true,
+        startDist: Math.max(1, pointerDistance(pts[0], pts[1])),
+        startScale: scaleRef.current
+      };
+    }
   }, []);
 
   const onPointerMove = useCallback((e) => {
-    if (!drag.current.dragging) return;
+    if (!pointers.current.has(e.pointerId)) return;
+    pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    if (pinch.current.active && pointers.current.size === 2) {
+      const pts = Array.from(pointers.current.values());
+      const dist = pointerDistance(pts[0], pts[1]);
+      const ratio = dist / pinch.current.startDist;
+      setScale(clamp(pinch.current.startScale * ratio, MIN_SCALE, MAX_SCALE));
+      return;
+    }
+
+    if (!drag.current.dragging || pointers.current.size !== 1) return;
+
     const dx = e.clientX - drag.current.lastX;
     const dy = e.clientY - drag.current.lastY;
     drag.current.lastX = e.clientX;
@@ -60,11 +113,44 @@ export default function Architecture() {
   }, []);
 
   const endDrag = useCallback((e) => {
-    if (!drag.current.dragging) return;
-    drag.current.dragging = false;
-    if (e?.pointerId != null) {
-      containerRef.current?.releasePointerCapture?.(e.pointerId);
+    const pointerId = e?.pointerId;
+    if (pointerId != null) {
+      pointers.current.delete(pointerId);
+      containerRef.current?.releasePointerCapture?.(pointerId);
     }
+
+    if (pinch.current.active) {
+      if (pointers.current.size >= 2) {
+        // A third finger was down too — keep pinching with whichever two
+        // pointers remain, rebasing so the zoom doesn't jump.
+        const pts = Array.from(pointers.current.values()).slice(0, 2);
+        pinch.current = {
+          active: true,
+          startDist: Math.max(1, pointerDistance(pts[0], pts[1])),
+          startScale: scaleRef.current
+        };
+        return;
+      }
+
+      pinch.current.active = false;
+
+      if (pointers.current.size === 1) {
+        // Lifted one finger out of a pinch — resume rotate drag from the
+        // remaining finger's current position so there's no jump.
+        const [remaining] = Array.from(pointers.current.values());
+        drag.current.dragging = true;
+        drag.current.lastX = remaining.x;
+        drag.current.lastY = remaining.y;
+        drag.current.vx = 0;
+        drag.current.vy = 0;
+      }
+      return;
+    }
+
+    if (!drag.current.dragging) return;
+    if (pointers.current.size > 0) return;
+
+    drag.current.dragging = false;
     const glide = () => {
       drag.current.vx *= 0.94;
       drag.current.vy *= 0.94;
@@ -85,6 +171,13 @@ export default function Architecture() {
     e.preventDefault();
     setScale((s) => clamp(s - e.deltaY * ZOOM_SENSITIVITY, MIN_SCALE, MAX_SCALE));
   }, []);
+
+  // Belt-and-braces for touch devices: stops Android's long-press context
+  // menu / iOS's callout from interrupting an in-progress drag or pinch.
+  const onContextMenu = useCallback((e) => {
+    e.preventDefault();
+  }, []);
+
   // Tracks page scroll position so the idle spin below knows when we're
   // sitting at the very top of the page ("zero scroll").
   useEffect(() => {
@@ -102,7 +195,7 @@ export default function Architecture() {
   useEffect(() => {
     let frameId;
     const tick = () => {
-      if (!drag.current.dragging && scrollYRef.current <= 0) {
+      if (!drag.current.dragging && !pinch.current.active && scrollYRef.current <= 0) {
         setRot((r) => ({ ...r, y: r.y + AUTO_ROTATE_STEP }));
       }
       frameId = requestAnimationFrame(tick);
@@ -125,7 +218,9 @@ export default function Architecture() {
       onPointerUp={endDrag}
       onPointerCancel={endDrag}
       onWheel={onWheel}
+      onContextMenu={onContextMenu}
       className="relative h-screen w-full touch-none select-none overflow-hidden bg-page [perspective:1000px] cursor-grab active:cursor-grabbing"
+      style={{ WebkitTouchCallout: 'none' }}
     >
       <Caption />
       <div
