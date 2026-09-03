@@ -5,7 +5,6 @@ import { VisionSection } from './components/vision/VisionSection';
 import { ConstructionSection } from './components/ConstructionSection';
 import { ApplicationsSection } from './components/ApplicationsSection';
 import { useActiveSection } from './hooks/useActiveSection';
-import TopBar from './components/TopBar';
 import Preloader from './components/Preloader';
 
 
@@ -35,10 +34,13 @@ export function App() {
         }`}
         aria-hidden={!appRevealed}
       >
-        <SiteNav active={active} />
-       
+        <SiteNav
+          active={active}
+          isDark={isDark}
+          onToggleTheme={() => setIsDark((v) => !v)}
+        />
+
         <main>
-           <TopBar isDark={isDark} onToggleTheme={() => setIsDark((v) => !v)} />
           <Architecture />
           <VisionSection />
           <ConstructionSection />

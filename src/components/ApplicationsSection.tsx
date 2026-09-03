@@ -32,7 +32,7 @@ export function ApplicationsSection() {
       
       <div className="mx-auto max-w-5xl">
         <p className="font-['Poppins'] text-[11px] uppercase tracking-nav text-muted">
-         Engineers, planners, designers & strategists 
+         Architects, designers, Engineers & strategists 
         </p>
 
         <h2
